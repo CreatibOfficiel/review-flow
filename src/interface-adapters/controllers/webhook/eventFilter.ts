@@ -98,8 +98,12 @@ function checkGitLabReviewerAdded(
     return isInCurrent && !wasInPrevious;
   }
 
-  // No changes.reviewers = no reviewer change = don't trigger
-  // This prevents triggering on other MR update events
+  // MR opened with reviewer already assigned: no changes.reviewers but user is in current reviewers
+  if (event.object_attributes?.action === 'open' && event.reviewers?.some(r => r.username === username)) {
+    return true;
+  }
+
+  // No changes.reviewers and not an open-with-reviewer = don't trigger
   return false;
 }
 
