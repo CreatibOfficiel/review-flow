@@ -30,6 +30,7 @@ export class ReviewContextFileSystemGateway implements ReviewContextGateway {
       projectPath: input.projectPath,
       mergeRequestNumber: input.mergeRequestNumber,
       createdAt: new Date().toISOString(),
+      ...(input.description ? { description: input.description } : {}),
       threads: input.threads ?? [],
       actions: [],
       progress: {

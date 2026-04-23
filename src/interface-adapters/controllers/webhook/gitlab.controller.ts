@@ -106,6 +106,7 @@ function maybeEnqueueFixJob(
     targetBranch: job.targetBranch,
     jobType: 'fix',
     language: getProjectLanguage(job.localPath),
+    description: job.description,
   };
 
   enqueueReview(fixJob, async (j, signal) => {
@@ -141,6 +142,7 @@ function maybeEnqueueFixJob(
         platform: 'gitlab',
         projectPath: j.projectPath,
         mergeRequestNumber: j.mrNumber,
+        description: j.description,
         threads,
         agents: fixAgentsList,
         diffMetadata,
@@ -277,6 +279,7 @@ function enqueueFollowupJob(
     sourceBranch: job.sourceBranch,
     targetBranch: job.targetBranch,
     jobType: 'followup',
+    description: job.description,
   };
 
   const recordCompletion = deps.recordCompletion;
@@ -308,6 +311,7 @@ function enqueueFollowupJob(
         platform: 'gitlab',
         projectPath: j.projectPath,
         mergeRequestNumber: j.mrNumber,
+        description: j.description,
         threads,
         agents: followupAgentsList,
         diffMetadata,
@@ -580,6 +584,7 @@ export async function handleGitLabWebhook(
             sourceBranch: updateResult.sourceBranch,
             targetBranch: updateResult.targetBranch,
             jobType: 'followup',
+            description: updateResult.description,
           };
 
           enqueueReview(followupJob, async (j, signal) => {
@@ -609,6 +614,7 @@ export async function handleGitLabWebhook(
                 platform: 'gitlab',
                 projectPath: j.projectPath,
                 mergeRequestNumber: j.mrNumber,
+                description: j.description,
                 threads,
                 agents: followupAgentsList,
                 diffMetadata,
@@ -766,6 +772,7 @@ export async function handleGitLabWebhook(
             targetBranch: updateResult.targetBranch,
             jobType: 'review',
             language: getProjectLanguage(updateRepoConfig.localPath),
+            description: updateResult.description,
           };
 
           enqueueReview(reviewJob, async (j, signal) => {
@@ -794,6 +801,7 @@ export async function handleGitLabWebhook(
                 platform: 'gitlab',
                 projectPath: j.projectPath,
                 mergeRequestNumber: j.mrNumber,
+                description: j.description,
                 threads,
                 agents: reviewAgentsList,
                 diffMetadata,
@@ -1083,6 +1091,7 @@ export async function handleGitLabWebhook(
         platform: 'gitlab',
         projectPath: j.projectPath,
         mergeRequestNumber: j.mrNumber,
+        description: j.description,
         threads,
         agents: reviewAgentsList,
         diffMetadata,

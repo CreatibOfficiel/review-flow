@@ -6,12 +6,19 @@ export interface DiffMetadata {
   startSha: string
 }
 
+export interface ReviewContextThreadReply {
+  author: string
+  body: string
+  createdAt: string
+}
+
 export interface ReviewContextThread {
   id: string
   file: string | null
   line: number | null
   status: 'open' | 'resolved'
   body: string
+  replies?: ReviewContextThreadReply[]
 }
 
 export interface ReviewContextAgent {
@@ -40,6 +47,7 @@ export interface ReviewContext {
   projectPath: string
   mergeRequestNumber: number
   createdAt: string
+  description?: string
   threads: ReviewContextThread[]
   actions: ReviewContextAction[]
   progress: ReviewContextProgress
@@ -56,6 +64,7 @@ export interface CreateReviewContextInput {
   platform: 'github' | 'gitlab'
   projectPath: string
   mergeRequestNumber: number
+  description?: string
   threads?: ReviewContextThread[]
   agents?: ReviewContextAgent[]
   diffMetadata?: DiffMetadata

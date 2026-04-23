@@ -16,6 +16,7 @@ export type FilterResult =
       mergeRequestUrl: string;
       sourceBranch: string;
       targetBranch: string;
+      description?: string;
       isFollowup?: boolean;
     };
 
@@ -77,6 +78,7 @@ export function filterGitLabEvent(event: GitLabMergeRequestEvent): FilterResult 
     mergeRequestUrl: mr.url,
     sourceBranch: mr.source_branch,
     targetBranch: mr.target_branch,
+    description: mr.description,
   };
 }
 
@@ -98,8 +100,12 @@ function checkGitLabReviewerAdded(
     return isInCurrent && !wasInPrevious;
   }
 
-  // No changes.reviewers = no reviewer change = don't trigger
-  // This prevents triggering on other MR update events
+  // MR opened with reviewer already assigned: no changes.reviewers but user is in current reviewers
+  if (event.object_attributes?.action === 'open' && event.reviewers?.some(r => r.username === username)) {
+    return true;
+  }
+
+  // No changes.reviewers and not an open-with-reviewer = don't trigger
   return false;
 }
 
@@ -138,6 +144,7 @@ export function filterGitLabMrUpdate(event: GitLabMergeRequestEvent): FilterResu
     mergeRequestUrl: mr.url,
     sourceBranch: mr.source_branch,
     targetBranch: mr.target_branch,
+    description: mr.description,
     isFollowup: true,
   };
 }
