@@ -16,6 +16,7 @@ export type FilterResult =
       mergeRequestUrl: string;
       sourceBranch: string;
       targetBranch: string;
+      description?: string;
       isFollowup?: boolean;
     };
 
@@ -77,6 +78,7 @@ export function filterGitLabEvent(event: GitLabMergeRequestEvent): FilterResult 
     mergeRequestUrl: mr.url,
     sourceBranch: mr.source_branch,
     targetBranch: mr.target_branch,
+    description: mr.description,
   };
 }
 
@@ -142,6 +144,7 @@ export function filterGitLabMrUpdate(event: GitLabMergeRequestEvent): FilterResu
     mergeRequestUrl: mr.url,
     sourceBranch: mr.source_branch,
     targetBranch: mr.target_branch,
+    description: mr.description,
     isFollowup: true,
   };
 }

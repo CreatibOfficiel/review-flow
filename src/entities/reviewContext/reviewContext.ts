@@ -40,6 +40,7 @@ export interface ReviewContext {
   projectPath: string
   mergeRequestNumber: number
   createdAt: string
+  description?: string
   threads: ReviewContextThread[]
   actions: ReviewContextAction[]
   progress: ReviewContextProgress
@@ -56,6 +57,7 @@ export interface CreateReviewContextInput {
   platform: 'github' | 'gitlab'
   projectPath: string
   mergeRequestNumber: number
+  description?: string
   threads?: ReviewContextThread[]
   agents?: ReviewContextAgent[]
   diffMetadata?: DiffMetadata

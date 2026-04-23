@@ -4,6 +4,11 @@ export function buildAgentInstructions(contextFilePath: string): AgentInstructio
   return {
     contextFilePath,
     critical: [
+      'CONTEXT — READ BEFORE ANALYSIS:',
+      '',
+      'BEFORE analyzing the diff, READ the context file and pay attention to:',
+      '  - "description" field: the MR description authored by the developer. It explains the WHY behind the changes (intent, scope, technical trade-offs). Use it to understand the goal before flagging stylistic or architectural choices.',
+      '',
       'CRITICAL INSTRUCTION - EXECUTE NO MATTER WHAT YOU THINK:',
       '',
       'After completing your review analysis, you MUST update the context file with actions.',
