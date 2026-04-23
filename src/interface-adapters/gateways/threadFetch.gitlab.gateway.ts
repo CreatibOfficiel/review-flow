@@ -13,11 +13,19 @@ interface GitLabNotePosition {
   new_line: number | null
 }
 
+interface GitLabNoteAuthor {
+  username: string
+  name?: string
+}
+
 interface GitLabNote {
   resolvable: boolean
   resolved: boolean
   body: string
   position: GitLabNotePosition | null
+  system?: boolean
+  author?: GitLabNoteAuthor
+  created_at?: string
 }
 
 interface GitLabDiscussion {
@@ -41,12 +49,22 @@ export class GitLabThreadFetchGateway implements ThreadFetchGateway {
       const firstNote = discussion.notes[0]
       if (!firstNote?.resolvable) continue
 
+      const replies = discussion.notes
+        .slice(1)
+        .filter(n => n.system !== true && !!n.body)
+        .map(n => ({
+          author: n.author?.username ?? 'unknown',
+          body: n.body,
+          createdAt: n.created_at ?? '',
+        }))
+
       threads.push({
         id: discussion.id,
         file: firstNote.position?.new_path ?? null,
         line: firstNote.position?.new_line ?? null,
         status: firstNote.resolved ? 'resolved' : 'open',
         body: firstNote.body,
+        ...(replies.length > 0 ? { replies } : {}),
       })
     }
 

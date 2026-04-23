@@ -6,12 +6,19 @@ export interface DiffMetadata {
   startSha: string
 }
 
+export interface ReviewContextThreadReply {
+  author: string
+  body: string
+  createdAt: string
+}
+
 export interface ReviewContextThread {
   id: string
   file: string | null
   line: number | null
   status: 'open' | 'resolved'
   body: string
+  replies?: ReviewContextThreadReply[]
 }
 
 export interface ReviewContextAgent {
