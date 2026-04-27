@@ -57,6 +57,38 @@ describe('filterGitLabEvent', () => {
     })
   })
 
+  describe('when MR transitions from draft to ready with reviewer already present', () => {
+    it('should process when bot is in reviewers and draft just flipped to false', () => {
+      const event = GitLabEventFactory.createDraftToReadyWithReviewer('claude-reviewer')
+
+      const result = filterGitLabEvent(event)
+
+      expect(result.shouldProcess).toBe(true)
+      if (result.shouldProcess) {
+        expect(result.reason).toContain('claude-reviewer')
+      }
+    })
+
+    it('should NOT process when reviewer is not the bot', () => {
+      const event = GitLabEventFactory.createDraftToReadyWithReviewer('someone-else')
+
+      const result = filterGitLabEvent(event)
+
+      expect(result.shouldProcess).toBe(false)
+    })
+
+    it('should NOT process when draft transition is in the wrong direction (ready->draft)', () => {
+      const event = GitLabEventFactory.createDraftToReadyWithReviewer('claude-reviewer')
+      event.object_attributes.draft = true
+      event.changes!.draft = { previous: false, current: true }
+
+      const result = filterGitLabEvent(event)
+
+      expect(result.shouldProcess).toBe(false)
+      expect(result.reason).toContain('draft')
+    })
+  })
+
   describe('when reviewer is not claude-reviewer', () => {
     it('should not process when different reviewer is added', () => {
       const event = GitLabEventFactory.createWithReviewerAdded('other-reviewer')
@@ -102,8 +134,11 @@ describe('filterGitLabEvent', () => {
   })
 
   describe('when reviewer was already assigned (no change)', () => {
-    it('should not process when no reviewer change detected', () => {
+    it('should not process update events with no reviewer change', () => {
+      // action: 'update' with reviewers present but no changes.reviewers
+      // (e.g. someone edited the title or description, the reviewer was assigned earlier)
       const event = GitLabEventFactory.createMergeRequestEvent({
+        object_attributes: { action: 'update' },
         reviewers: [{ username: 'claude-reviewer', name: 'Claude' }],
       })
 

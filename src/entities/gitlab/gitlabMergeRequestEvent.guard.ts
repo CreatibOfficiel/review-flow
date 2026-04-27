@@ -50,6 +50,12 @@ const gitLabMergeRequestEventSchema = z.object({
           current: z.array(z.object({ username: z.string() })),
         })
         .optional(),
+      draft: z
+        .object({
+          previous: z.boolean(),
+          current: z.boolean(),
+        })
+        .optional(),
     })
     .optional(),
 })

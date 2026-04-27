@@ -100,6 +100,15 @@ function checkGitLabReviewerAdded(
     return isInCurrent && !wasInPrevious;
   }
 
+  // MR transitioned from draft to ready with bot already in reviewers: no changes.reviewers but draft just flipped to false
+  if (
+    event.changes?.draft?.previous === true &&
+    event.changes?.draft?.current === false &&
+    event.reviewers?.some(r => r.username === username)
+  ) {
+    return true;
+  }
+
   // MR opened with reviewer already assigned: no changes.reviewers but user is in current reviewers
   if (event.object_attributes?.action === 'open' && event.reviewers?.some(r => r.username === username)) {
     return true;
