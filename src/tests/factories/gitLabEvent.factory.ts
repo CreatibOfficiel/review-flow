@@ -95,6 +95,22 @@ export class GitLabEventFactory {
     })
   }
 
+  static createDraftToReadyWithReviewer(reviewerUsername: string): GitLabMergeRequestEvent {
+    return this.createMergeRequestEvent({
+      object_attributes: {
+        action: 'update',
+        draft: false,
+      },
+      reviewers: [{ username: reviewerUsername, name: 'Claude Reviewer' }],
+      changes: {
+        draft: {
+          previous: true,
+          current: false,
+        },
+      },
+    })
+  }
+
   static createClosedMr(): GitLabMergeRequestEvent {
     return this.createMergeRequestEvent({
       object_attributes: {
